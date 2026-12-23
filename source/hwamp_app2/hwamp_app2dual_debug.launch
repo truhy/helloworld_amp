@@ -16,7 +16,7 @@
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerExecutable" value="${openocd_path}/${openocd_executable}"/>
     <intAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerGdbPortNumber" value="3333"/>
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerLog" value=""/>
-    <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerOther" value="-f interface/altera-usb-blaster2.cfg -f target/altera_fpgasoc_de_dual.cfg -c &quot;init; reset init; c5_spl bsp/u-boot-spl-nocache; sleep 200; halt; arm core_state arm; load_image ../hwamp_app1/Debug/hwamp_app1.elf; targets fpgasoc.cpu.0; resume 0x4000000; targets fpgasoc.cpu.1&quot;"/>
+    <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerOther" value="-f bsp/altera-usb-blaster2.cfg -f bsp/altera_fpgasoc_de.cfg -c &quot;init; reset init; arm core_state arm; load_image bsp/u-boot-spl-nocache; resume 0xffff0000; sleep 200; halt; arm core_state arm; load_image ../hwamp_app1/Debug/hwamp_app1.elf; targets fpgasoc.cpu.0; resume 0x4000000; targets fpgasoc.cpu.1&quot;"/>
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerTclPortNumber" value="6666"/>
     <intAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerTelnetPortNumber" value="4444"/>
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.otherInitCommands" value=""/>

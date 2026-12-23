@@ -1,5 +1,5 @@
 # This is free script released into the public domain.
-# GNU make file v20240211 created by Truong Hy.
+# GNU make file v20261217 created by Truong Hy.
 #
 # Builds bare-metal source for the Intel Cyclone V SoC.
 # Depending on the options it will output the following application files:
@@ -29,25 +29,17 @@ etu ?= 0
 bin ?= 0
 uimg ?= 0
 
-# These variables are assumed to be set already
-ifndef APP_PROGRAM_NAME2
-$(error APP_PROGRAM_NAME2 environment variable is not set)
-endif
-ifndef APP_HOME_PATH
-$(error APP_HOME_PATH environment variable is not set)
-endif
-ifndef APP_OUT_PATH
-$(error APP_OUT_PATH environment variable is not set)
-endif
-ifndef APP_SRC_PATH2
-$(error APP_SRC_PATH2 environment variable is not set)
-endif
+CROSS_COMPILE ?= arm-none-eabi-
+APP_OUT_PATH ?= build
+APP_SRC_PATH2 ?= source/hwamp_app2
+APP_PROGRAM_NAME2 ?= hwamp_app2
+APP_SRC_PATH ?= $(APP_SRC_PATH2)
+APP_PROGRAM_NAME ?= $(APP_PROGRAM_NAME2)
 
 # Convert back-slashes
 ifeq ($(OS),Windows_NT)
-APP_HOME_PATH := $(subst \,/,$(APP_HOME_PATH))
 APP_OUT_PATH := $(subst \,/,$(APP_OUT_PATH))
-APP_SRC_PATH2 := $(subst \,/,$(APP_SRC_PATH2))
+APP_SRC_PATH := $(subst \,/,$(APP_SRC_PATH))
 endif
 
 # ============
@@ -59,7 +51,7 @@ EXCLUDE_SRCS :=
 
 # Get and build a list of source file names from the file system with these locations and pattern
 SRCS := \
-	$(wildcard $(APP_SRC_PATH2)/*.c) \
+	$(wildcard $(APP_SRC_PATH)/*.c) \
 	$(wildcard $(APP_SRC_PATH1)/bsp/*.c) \
 	$(wildcard $(APP_SRC_PATH1)/trulib/*.c) \
 	$(wildcard $(APP_SRC_PATH1)/trulib/arm/*.c) \
@@ -76,9 +68,9 @@ SRCS := $(filter-out $(EXCLUDE_SRCS),$(SRCS))
 
 # List of header include search paths
 INCS := \
-	-I$(APP_SRC_PATH2) \
-	-I$(APP_SRC_PATH2)/bsp \
-	-I$(APP_SRC_PATH2)/trulib \
+	-I$(APP_SRC_PATH) \
+	-I$(APP_SRC_PATH)/bsp \
+	-I$(APP_SRC_PATH)/trulib \
 	-I$(APP_SRC_PATH1)/trulib/usb \
 	-I$(APP_SRC_PATH1)/trulib/usb/synopsys \
 	-I$(APP_SRC_PATH1)/trulib/usb/synopsys/port \
@@ -88,7 +80,7 @@ INCS := \
 	-I$(APP_SRC_PATH1)/CMSIS/Device/c5soc/include
 
 # The linker script to use
-LINKER_SCRIPT := $(APP_SRC_PATH2)/bsp/tru_c5soc_ddr_core1.ld
+LINKER_SCRIPT := $(APP_SRC_PATH)/bsp/tru_c5soc_ddr_core1.ld
 
 # =========================================
 # Common linker and compiler build settings
@@ -181,26 +173,26 @@ REL_LDFLAGS := $(REL_LDFLAGS) -T$(LINKER_SCRIPT)
 # App settings (Debug)
 # ====================
 
-DBG_PATH := $(APP_OUT_PATH)/DebugApp2
-DBG_ELF := $(DBG_PATH)/$(APP_PROGRAM_NAME2).elf
-DBG_CFLAGS_FILE := $(DBG_PATH)/$(APP_PROGRAM_NAME2).cflags.txt
-DBG_ELF_LOAD_FILE := $(DBG_PATH)/$(APP_PROGRAM_NAME2).load.txt
-DBG_ELF_ENTRY_FILE := $(DBG_PATH)/$(APP_PROGRAM_NAME2).entry.txt
-DBG_BIN := $(DBG_PATH)/$(APP_PROGRAM_NAME2).bin
-DBG_UIMG := $(DBG_PATH)/$(APP_PROGRAM_NAME2).uimg
+DBG_PATH := $(APP_OUT_PATH)/debugapp2
+DBG_ELF := $(DBG_PATH)/$(APP_PROGRAM_NAME).elf
+DBG_CFLAGS_FILE := $(DBG_PATH)/$(APP_PROGRAM_NAME).cflags.txt
+DBG_ELF_LOAD_FILE := $(DBG_PATH)/$(APP_PROGRAM_NAME).load.txt
+DBG_ELF_ENTRY_FILE := $(DBG_PATH)/$(APP_PROGRAM_NAME).entry.txt
+DBG_BIN := $(DBG_PATH)/$(APP_PROGRAM_NAME).bin
+DBG_UIMG := $(DBG_PATH)/$(APP_PROGRAM_NAME).uimg
 DBG_OBJS := $(patsubst %.c,$(DBG_PATH)/%.o,$(SRCS))
 
 # ======================
 # App settings (Release)
 # ======================
 
-REL_PATH := $(APP_OUT_PATH)/ReleaseApp2
-REL_ELF := $(REL_PATH)/$(APP_PROGRAM_NAME2).elf
-REL_CFLAGS_FILE := $(REL_PATH)/$(APP_PROGRAM_NAME2).cflags.txt
-REL_ELF_LOAD_FILE := $(REL_PATH)/$(APP_PROGRAM_NAME2).load.txt
-REL_ELF_ENTRY_FILE := $(REL_PATH)/$(APP_PROGRAM_NAME2).entry.txt
-REL_BIN := $(REL_PATH)/$(APP_PROGRAM_NAME2).bin
-REL_UIMG := $(REL_PATH)/$(APP_PROGRAM_NAME2).uimg
+REL_PATH := $(APP_OUT_PATH)/releaseapp2
+REL_ELF := $(REL_PATH)/$(APP_PROGRAM_NAME).elf
+REL_CFLAGS_FILE := $(REL_PATH)/$(APP_PROGRAM_NAME).cflags.txt
+REL_ELF_LOAD_FILE := $(REL_PATH)/$(APP_PROGRAM_NAME).load.txt
+REL_ELF_ENTRY_FILE := $(REL_PATH)/$(APP_PROGRAM_NAME).entry.txt
+REL_BIN := $(REL_PATH)/$(APP_PROGRAM_NAME).bin
+REL_UIMG := $(REL_PATH)/$(APP_PROGRAM_NAME).uimg
 REL_OBJS := $(patsubst %.c,$(REL_PATH)/%.o,$(SRCS))
 
 # ============================
@@ -233,7 +225,6 @@ endif
 # Miscellaneous support tools
 # ===========================
 
-CROSS_COMPILE := arm-none-eabi-
 CC := $(CROSS_COMPILE)gcc
 LD := $(CROSS_COMPILE)g++
 NM := $(CROSS_COMPILE)nm
@@ -497,8 +488,8 @@ $(REL_BIN): $(REL_ELF)
 
 # Convert binary to U-Boot bootable image
 $(DBG_UIMG): $(DBG_BIN) $(DBG_ELF_LOAD_FILE) $(DBG_ELF_ENTRY_FILE)
-	$(MK) -A arm -O u-boot -T standalone -C none -a $(DBG_ELF_LOAD_TEXT) -e $(DBG_ELF_ENTRY_TEXT) -n $(APP_PROGRAM_NAME2) -d $(DBG_BIN) $@
+	$(MK) -A arm -O u-boot -T standalone -C none -a $(DBG_ELF_LOAD_TEXT) -e $(DBG_ELF_ENTRY_TEXT) -n $(APP_PROGRAM_NAME) -d $(DBG_BIN) $@
 
 # Convert binary to U-Boot bootable image
 $(REL_UIMG): $(REL_BIN) $(REL_ELF_LOAD_FILE) $(REL_ELF_ENTRY_FILE)
-	$(MK) -A arm -O u-boot -T standalone -C none -a $(REL_ELF_LOAD_TEXT) -e $(REL_ELF_ENTRY_TEXT) -n $(APP_PROGRAM_NAME2) -d $(REL_BIN) $@
+	$(MK) -A arm -O u-boot -T standalone -C none -a $(REL_ELF_LOAD_TEXT) -e $(REL_ELF_ENTRY_TEXT) -n $(APP_PROGRAM_NAME) -d $(REL_BIN) $@
