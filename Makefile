@@ -1,5 +1,5 @@
 # This is free script released into the public domain.
-# GNU make file v20261217 created by Truong Hy.
+# GNU make file v20261224 created by Truong Hy.
 #
 # Builds bare-metal source for the Intel Cyclone V SoC.
 # Depending on the options it will output the following application files:
@@ -64,18 +64,25 @@ export APP_SRC_PATH1 ?= source/hwamp_app1
 export APP_PROGRAM_NAME1 ?= hwamp_app1
 export APP_SRC_PATH2 ?= source/hwamp_app2
 export APP_PROGRAM_NAME2 ?= hwamp_app2
+
+ifneq ($(OS),Windows_NT)
+export ARCH ?= arm
 export SD_PROGRAM_NAME ?= hwamp
 export UBOOT_DEFCONFIG ?= socfpga_de10_nano_defconfig
-export UBOOT_OUT_PATH ?= APP_OUT_PATH
-export SD_OUT_PATH ?= APP_OUT_PATH
+UBOOT_OUT_PATH ?= $(APP_OUT_PATH)
+SD_OUT_PATH ?= $(APP_OUT_PATH)
+APP_OUT_FULLPATH := $(shell realpath -s $(APP_OUT_PATH))
+UBOOT_OUT_FULLPATH := $(shell realpath -s $(UBOOT_OUT_PATH))
+SD_OUT_FULLPATH := $(shell realpath -s $(SD_OUT_PATH))
+export UBOOT_OUT_PATH := $(UBOOT_OUT_FULLPATH)
+export SD_OUT_PATH := $(SD_OUT_FULLPATH)
+endif
 
 # Convert back-slashes
 ifeq ($(OS),Windows_NT)
 APP_OUT_PATH := $(subst \,/,$(APP_OUT_PATH))
 APP_SRC_PATH1 := $(subst \,/,$(APP_SRC_PATH1))
 APP_SRC_PATH2 := $(subst \,/,$(APP_SRC_PATH2))
-UBOOT_OUT_PATH := $(subst \,/,$(UBOOT_OUT_PATH))
-SD_OUT_PATH := $(subst \,/,$(SD_OUT_PATH))
 endif
 
 ifeq ($(sd),1)
